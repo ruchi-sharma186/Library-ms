@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Management System</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: var(--secondary);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        nav ul li a:hover, 
+        nav ul li a.active {
+            background-color: var(--primary);
+        }
+        
+        /* Page Styles */
+        .page {
+            display: none;
+            padding: 2rem 0;
+            min-height: calc(100vh - 150px);
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .page-title {
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 0.5rem;
+        }
+        
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        
+        .btn-danger {
+            background: var(--accent);
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        /* Table Styles */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+        
+        .table th, 
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .table th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+        
+        .table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        /* Footer Styles */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+        }
+        
+        /* Dashboard Stats */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+        
+        .stat-label {
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        /* Search Box */
+        .search-box {
+            display: flex;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-box input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+            font-size: 1rem;
+        }
+        
+        .search-box button {
+            padding: 0 1.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            nav ul li {
+                margin: 0.5rem;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">Library Management System</div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="books">Books</a></li>
+                    <li><a href="#" class="nav-link" data-page="members">Members</a></li>
+                    <li><a href="#" class="nav-link" data-page="transactions">Transactions</a></li>
+                    <li><a href="#" class="nav-link" data-page="admin">Admin</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Home Page -->
+        <section id="home" class="page active">
+            <h2 class="page-title">Dashboard</h2>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-label">Total Books</div>
+                    <div class="stat-number" id="total-books">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Members</div>
+                    <div class="stat-number" id="total-members">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Books Borrowed</div>
+                    <div class="stat-number" id="books-borrowed">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Overdue Books</div>
+                    <div class="stat-number" id="overdue-books">0</div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>Recent Activities</h3>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Activity</th>
+                            <th>Member</th>
+                            <th>Book</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-activities">
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Books Page -->
+        <section id="books" class="page">
+            <h2 class="page-title">Book Management</h2>
+            
+            <div class="card">
+                <div class="search-box">
+                    <input type="text" id="book-search" placeholder="Search books...">
+                    <button id="search-book-btn">Search</button>
+                </div>
+                
+                <button class="btn" id="add-book-btn">Add New Book</button>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>ISBN</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="books-list">
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Add/Edit Book Form (initially hidden) -->
+            <div class="card" id="book-form" style="display: none;">
+                <h3 id="book-form-title">Add New Book</h3>
+                <form id="book-data-form">
+                    <input type="hidden" id="book-id">
+                    <div class="form-group">
+                        <label for="book-title">Title</label>
+                        <input type="text" id="book-title" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="book-author">Author</label>
+                        <input type="text" id="book-author" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="book-isbn">ISBN</label>
+                        <input type="text" id="book-isbn" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="book-copies">Number of Copies</label>
+                        <input type="number" id="book-copies" class="form-control" min="1" required>
+                    </div>
+                    <button type="submit" class="btn">Save Book</button>
+                    <button type="button" class="btn btn-danger" id="cancel-book-form">Cancel</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Members Page -->
+        <section id="members" class="page">
+            <h2 class="page-title">Member Management</h2>
+            
+            <div class="card">
+                <div class="search-box">
+                    <input type="text" id="member-search" placeholder="Search members...">
+                    <button id="search-member-btn">Search</button>
+                </div>
+                
+                <button class="btn" id="add-member-btn">Add New Member</button>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Membership Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="members-list">
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Add/Edit Member Form (initially hidden) -->
+            <div class="card" id="member-form" style="display: none;">
+                <h3 id="member-form-title">Add New Member</h3>
+                <form id="member-data-form">
+                    <input type="hidden" id="member-id">
+                    <div class="form-group">
+                        <label for="member-name">Full Name</label>
+                        <input type="text" id="member-name" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="member-email">Email</label>
+                        <input type="email" id="member-email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="member-phone">Phone</label>
+                        <input type="tel" id="member-phone" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="member-address">Address</label>
+                        <textarea id="member-address" class="form-control" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn">Save Member</button>
+                    <button type="button" class="btn btn-danger" id="cancel-member-form">Cancel</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Transactions Page -->
+        <section id="transactions" class="page">
+            <h2 class="page-title">Transaction Management</h2>
+            
+            <div class="card">
+                <div class="search-box">
+                    <input type="text" id="transaction-search" placeholder="Search transactions...">
+                    <button id="search-transaction-btn">Search</button>
+                </div>
+                
+                <button class="btn" id="issue-book-btn">Issue Book</button>
+                <button class="btn" id="return-book-btn">Return Book</button>
+                
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Return Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-list">
+                        <!-- Will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Issue Book Form (initially hidden) -->
+            <div class="card" id="issue-form" style="display: none;">
+                <h3>Issue Book</h3>
+                <form id="issue-data-form">
+                    <div class="form-group">
+                        <label for="issue-book">Select Book</label>
+                        <select id="issue-book" class="form-control" required>
+                            <option value="">Select a book</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="issue-member">Select Member</label>
+                        <select id="issue-member" class="form-control" required>
+                            <option value="">Select a member</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="issue-date">Issue Date</label>
+                        <input type="date" id="issue-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="due-date">Due Date</label>
+                        <input type="date" id="due-date" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn">Issue Book</button>
+                    <button type="button" class="btn btn-danger" id="cancel-issue-form">Cancel</button>
+                </form>
+            </div>
+            
+            <!-- Return Book Form (initially hidden) -->
+            <div class="card" id="return-form" style="display: none;">
+                <h3>Return Book</h3>
+                <form id="return-data-form">
+                    <div class="form-group">
+                        <label for="return-transaction">Select Transaction</label>
+                        <select id="return-transaction" class="form-control" required>
+                            <option value="">Select a transaction</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="return-date">Return Date</label>
+                        <input type="date" id="return-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fine-amount">Fine Amount (if any)</label>
+                        <input type="number" id="fine-amount" class="form-control" min="0" step="0.01">
+                    </div>
+                    <button type="submit" class="btn">Process Return</button>
+                    <button type="button" class="btn btn-danger" id="cancel-return-form">Cancel</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Admin Page -->
+        <section id="admin" class="page">
+            <h2 class="page-title">Administration</h2>
+            
+            <div class="card">
+                <h3>System Settings</h3>
+                <form id="settings-form">
+                    <div class="form-group">
+                        <label for="borrow-duration">Default Borrow Duration (days)</label>
+                        <input type="number" id="borrow-duration" class="form-control" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="max-books">Maximum Books per Member</label>
+                        <input type="number" id="max-books" class="form-control" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fine-rate">Daily Fine Rate ($)</label>
+                        <input type="number" id="fine-rate" class="form-control" min="0" step="0.01" required>
+                    </div>
+                    <button type="submit" class="btn">Save Settings</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h3>Data Management</h3>
+                <button class="btn" id="export-data">Export Data</button>
+                <button class="btn btn-danger" id="reset-data">Reset All Data</button>
+            </div>
+            
+            <div class="card">
+                <h3>System Information</h3>
+                <p><strong>Version:</strong> 1.0.0</p>
+                <p><strong>Last Backup:</strong> <span id="last-backup">Never</span></p>
+                <p><strong>Total Records:</strong> <span id="total-records">0</span></p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Library Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Data storage
+        let books = JSON.parse(localStorage.getItem('library_books')) || [];
+        let members = JSON.parse(localStorage.getItem('library_members')) || [];
+        let transactions = JSON.parse(localStorage.getItem('library_transactions')) || [];
+        let settings = JSON.parse(localStorage.getItem('library_settings')) || {
+            borrowDuration: 14,
+            maxBooks: 5,
+            fineRate: 0.50
+        };
+
+        // DOM Elements
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initNavigation();
+            initBooksPage();
+            initMembersPage();
+            initTransactionsPage();
+            initAdminPage();
+            updateDashboard();
+        });
+
+        // Navigation functionality
+        function initNavigation() {
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    
+                    // Update active link
+                    navLinks.forEach(navLink => navLink.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Show the corresponding page
+                    pages.forEach(page => {
+                        page.classList.remove('active');
+                        if (page.id === pageId) {
+                            page.classList.add('active');
+                        }
+                    });
+                });
+            });
+        }
+
+        // Books page functionality
+        function initBooksPage() {
+            const addBookBtn = document.getElementById('add-book-btn');
+            const bookForm = document.getElementById('book-form');
+            const cancelBookForm = document.getElementById('cancel-book-form');
+            const bookDataForm = document.getElementById('book-data-form');
+            
+            addBookBtn.addEventListener('click', function() {
+                document.getElementById('book-form-title').textContent = 'Add New Book';
+                bookForm.style.display = 'block';
+                bookDataForm.reset();
+                document.getElementById('book-id').value = '';
+            });
+            
+            cancelBookForm.addEventListener('click', function() {
+                bookForm.style.display = 'none';
+            });
+            
+            bookDataForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveBook();
+            });
+            
+            renderBooksTable();
+        }
+
+        function renderBooksTable() {
+            const booksList = document.getElementById('books-list');
+            booksList.innerHTML = '';
+            
+            books.forEach(book => {
+                const row = document.createElement('tr');
+                
+                // Calculate available copies
+                const borrowedCopies = transactions.filter(t => 
+                    t.bookId === book.id && t.status === 'borrowed').length;
+                const availableCopies = book.copies - borrowedCopies;
+                const status = availableCopies > 0 ? 'Available' : 'Borrowed';
+                
+                row.innerHTML = `
+                    <td>${book.id}</td>
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td>${book.isbn}</td>
+                    <td>${status} (${availableCopies}/${book.copies})</td>
+                    <td>
+                        <button class="btn" onclick="editBook(${book.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteBook(${book.id})">Delete</button>
+                    </td>
+                `;
+                
+                booksList.appendChild(row);
+            });
+        }
+
+        function saveBook() {
+            const bookId = document.getElementById('book-id').value;
+            const title = document.getElementById('book-title').value;
+            const author = document.getElementById('book-author').value;
+            const isbn = document.getElementById('book-isbn').value;
+            const copies = parseInt(document.getElementById('book-copies').value);
+            
+            if (bookId) {
+                // Update existing book
+                const index = books.findIndex(book => book.id == bookId);
+                if (index !== -1) {
+                    books[index] = { ...books[index], title, author, isbn, copies };
+                }
+            } else {
+                // Add new book
+                const newId = books.length > 0 ? Math.max(...books.map(book => book.id)) + 1 : 1;
+                books.push({
+                    id: newId,
+                    title,
+                    author,
+                    isbn,
+                    copies
+                });
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('library_books', JSON.stringify(books));
+            
+            // Reset form and update table
+            document.getElementById('book-form').style.display = 'none';
+            renderBooksTable();
+            updateDashboard();
+        }
+
+        function editBook(id) {
+            const book = books.find(book => book.id === id);
+            if (book) {
+                document.getElementById('book-form-title').textContent = 'Edit Book';
+                document.getElementById('book-id').value = book.id;
+                document.getElementById('book-title').value = book.title;
+                document.getElementById('book-author').value = book.author;
+                document.getElementById('book-isbn').value = book.isbn;
+                document.getElementById('book-copies').value = book.copies;
+                document.getElementById('book-form').style.display = 'block';
+            }
+        }
+
+        function deleteBook(id) {
+            if (confirm('Are you sure you want to delete this book?')) {
+                // Check if book is currently borrowed
+                const isBorrowed = transactions.some(t => t.bookId === id && t.status === 'borrowed');
+                
+                if (isBorrowed) {
+                    alert('Cannot delete a book that is currently borrowed.');
+                    return;
+                }
+                
+                books = books.filter(book => book.id !== id);
+                localStorage.setItem('library_books', JSON.stringify(books));
+                renderBooksTable();
+                updateDashboard();
+            }
+        }
+
+        // Members page functionality
+        function initMembersPage() {
+            const addMemberBtn = document.getElementById('add-member-btn');
+            const memberForm = document.getElementById('member-form');
+            const cancelMemberForm = document.getElementById('cancel-member-form');
+            const memberDataForm = document.getElementById('member-data-form');
+            
+            addMemberBtn.addEventListener('click', function() {
+                document.getElementById('member-form-title').textContent = 'Add New Member';
+                memberForm.style.display = 'block';
+                memberDataForm.reset();
+                document.getElementById('member-id').value = '';
+            });
+            
+            cancelMemberForm.addEventListener('click', function() {
+                memberForm.style.display = 'none';
+            });
+            
+            memberDataForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveMember();
+            });
+            
+            renderMembersTable();
+        }
+
+        function renderMembersTable() {
+            const membersList = document.getElementById('members-list');
+            membersList.innerHTML = '';
+            
+            members.forEach(member => {
+                const row = document.createElement('tr');
+                
+                // Calculate currently borrowed books
+                const borrowedBooks = transactions.filter(t => 
+                    t.memberId === member.id && t.status === 'borrowed').length;
+                
+                row.innerHTML = `
+                    <td>${member.id}</td>
+                    <td>${member.name}</td>
+                    <td>${member.email}</td>
+                    <td>${member.phone}</td>
+                    <td>${formatDate(member.membershipDate)}</td>
+                    <td>
+                        <button class="btn" onclick="editMember(${member.id})">Edit</button>
+                        <button class="btn btn-danger" onclick="deleteMember(${member.id})">Delete</button>
+                    </td>
+                `;
+                
+                membersList.appendChild(row);
+            });
+        }
+
+        function saveMember() {
+            const memberId = document.getElementById('member-id').value;
+            const name = document.getElementById('member-name').value;
+            const email = document.getElementById('member-email').value;
+            const phone = document.getElementById('member-phone').value;
+            const address = document.getElementById('member-address').value;
+            
+            if (memberId) {
+                // Update existing member
+                const index = members.findIndex(member => member.id == memberId);
+                if (index !== -1) {
+                    members[index] = { ...members[index], name, email, phone, address };
+                }
+            } else {
+                // Add new member
+                const newId = members.length > 0 ? Math.max(...members.map(member => member.id)) + 1 : 1;
+                members.push({
+                    id: newId,
+                    name,
+                    email,
+                    phone,
+                    address,
+                    membershipDate: new Date().toISOString()
+                });
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('library_members', JSON.stringify(members));
+            
+            // Reset form and update table
+            document.getElementById('member-form').style.display = 'none';
+            renderMembersTable();
+            updateDashboard();
+        }
+
+        function editMember(id) {
+            const member = members.find(member => member.id === id);
+            if (member) {
+                document.getElementById('member-form-title').textContent = 'Edit Member';
+                document.getElementById('member-id').value = member.id;
+                document.getElementById('member-name').value = member.name;
+                document.getElementById('member-email').value = member.email;
+                document.getElementById('member-phone').value = member.phone;
+                document.getElementById('member-address').value = member.address;
+                document.getElementById('member-form').style.display = 'block';
+            }
+        }
+
+        function deleteMember(id) {
+            if (confirm('Are you sure you want to delete this member?')) {
+                // Check if member has borrowed books
+                const hasBorrowedBooks = transactions.some(t => t.memberId === id && t.status === 'borrowed');
+                
+                if (hasBorrowedBooks) {
+                    alert('Cannot delete a member who has borrowed books.');
+                    return;
+                }
+                
+                members = members.filter(member => member.id !== id);
+                localStorage.setItem('library_members', JSON.stringify(members));
+                renderMembersTable();
+                updateDashboard();
+            }
+        }
+
+        // Transactions page functionality
+        function initTransactionsPage() {
+            const issueBookBtn = document.getElementById('issue-book-btn');
+            const returnBookBtn = document.getElementById('return-book-btn');
+            const issueForm = document.getElementById('issue-form');
+            const returnForm = document.getElementById('return-form');
+            const cancelIssueForm = document.getElementById('cancel-issue-form');
+            const cancelReturnForm = document.getElementById('cancel-return-form');
+            const issueDataForm = document.getElementById('issue-data-form');
+            const returnDataForm = document.getElementById('return-data-form');
+            
+            issueBookBtn.addEventListener('click', function() {
+                issueForm.style.display = 'block';
+                returnForm.style.display = 'none';
+                
+                // Populate books dropdown
+                const bookSelect = document.getElementById('issue-book');
+                bookSelect.innerHTML = '<option value="">Select a book</option>';
+                
+                books.forEach(book => {
+                    // Check if book is available
+                    const borrowedCopies = transactions.filter(t => 
+                        t.bookId === book.id && t.status === 'borrowed').length;
+                    const availableCopies = book.copies - borrowedCopies;
+                    
+                    if (availableCopies > 0) {
+                        const option = document.createElement('option');
+                        option.value = book.id;
+                        option.textContent = `${book.title} by ${book.author}`;
+                        bookSelect.appendChild(option);
+                    }
+                });
+                
+                // Populate members dropdown
+                const memberSelect = document.getElementById('issue-member');
+                memberSelect.innerHTML = '<option value="">Select a member</option>';
+                
+                members.forEach(member => {
+                    // Check if member hasn't reached max books
+                    const borrowedBooks = transactions.filter(t => 
+                        t.memberId === member.id && t.status === 'borrowed').length;
+                    
+                    if (borrowedBooks < settings.maxBooks) {
+                        const option = document.createElement('option');
+                        option.value = member.id;
+                        option.textContent = `${member.name} (${member.email})`;
+                        memberSelect.appendChild(option);
+                    }
+                });
+                
+                // Set default dates
+                const today = new Date().toISOString().split('T')[0];
+                const dueDate = new Date();
+                dueDate.setDate(dueDate.getDate() + settings.borrowDuration);
+                const dueDateFormatted = dueDate.toISOString().split('T')[0];
+                
+                document.getElementById('issue-date').value = today;
+                document.getElementById('due-date').value = dueDateFormatted;
+            });
+            
+            returnBookBtn.addEventListener('click', function() {
+                returnForm.style.display = 'block';
+                issueForm.style.display = 'none';
+                
+                // Populate transactions dropdown
+                const transactionSelect = document.getElementById('return-transaction');
+                transactionSelect.innerHTML = '<option value="">Select a transaction</option>';
+                
+                transactions.forEach(transaction => {
+                    if (transaction.status === 'borrowed') {
+                        const book = books.find(b => b.id === transaction.bookId);
+                        const member = members.find(m => m.id === transaction.memberId);
+                        
+                        if (book && member) {
+                            const option = document.createElement('option');
+                            option.value = transaction.id;
+                            option.textContent = `${book.title} borrowed by ${member.name}`;
+                            transactionSelect.appendChild(option);
+                        }
+                    }
+                });
+                
+                // Set default return date
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('return-date').value = today;
+                document.getElementById('fine-amount').value = '0';
+            });
+            
+            cancelIssueForm.addEventListener('click', function() {
+                issueForm.style.display = 'none';
+            });
+            
+            cancelReturnForm.addEventListener('click', function() {
+                returnForm.style.display = 'none';
+            });
+            
+            issueDataForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                issueBook();
+            });
+            
+            returnDataForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                returnBook();
+            });
+            
+            renderTransactionsTable();
+        }
+
+        function renderTransactionsTable() {
+            const transactionsList = document.getElementById('transactions-list');
+            transactionsList.innerHTML = '';
+            
+            transactions.forEach(transaction => {
+                const book = books.find(b => b.id === transaction.bookId);
+                const member = members.find(m => m.id === transaction.memberId);
+                
+                if (book && member) {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${transaction.id}</td>
+                        <td>${book.title}</td>
+                        <td>${member.name}</td>
+                        <td>${formatDate(transaction.issueDate)}</td>
+                        <td>${formatDate(transaction.dueDate)}</td>
+                        <td>${transaction.returnDate ? formatDate(transaction.returnDate) : 'N/A'}</td>
+                        <td>${transaction.status}</td>
+                        <td>
+                            ${transaction.status === 'borrowed' ? 
+                            `<button class="btn" onclick="returnTransaction(${transaction.id})">Return</button>` : ''}
+                        </td>
+                    `;
+                    
+                    transactionsList.appendChild(row);
+                }
+            });
+        }
+
+        function issueBook() {
+            const bookId = parseInt(document.getElementById('issue-book').value);
+            const memberId = parseInt(document.getElementById('issue-member').value);
+            const issueDate = document.getElementById('issue-date').value;
+            const dueDate = document.getElementById('due-date').value;
+            
+            const newId = transactions.length > 0 ? Math.max(...transactions.map(t => t.id)) + 1 : 1;
+            
+            transactions.push({
+                id: newId,
+                bookId,
+                memberId,
+                issueDate,
+                dueDate,
+                returnDate: null,
+                fineAmount: 0,
+                status: 'borrowed'
+            });
+            
+            // Save to localStorage
+            localStorage.setItem('library_transactions', JSON.stringify(transactions));
+            
+            // Reset form and update table
+            document.getElementById('issue-form').style.display = 'none';
+            renderTransactionsTable();
+            updateDashboard();
+        }
+
+        function returnBook() {
+            const transactionId = parseInt(document.getElementById('return-transaction').value);
+            const returnDate = document.getElementById('return-date').value;
+            const fineAmount = parseFloat(document.getElementById('fine-amount').value) || 0;
+            
+            const index = transactions.findIndex(t => t.id === transactionId);
+            if (index !== -1) {
+                transactions[index] = {
+                    ...transactions[index],
+                    returnDate,
+                    fineAmount,
+                    status: 'returned'
+                };
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('library_transactions', JSON.stringify(transactions));
+            
+            // Reset form and update table
+            document.getElementById('return-form').style.display = 'none';
+            renderTransactionsTable();
+            updateDashboard();
+        }
+
+        function returnTransaction(id) {
+            // Find the transaction
+            const transaction = transactions.find(t => t.id === id);
+            if (transaction) {
+                // Set the values in the return form
+                document.getElementById('return-transaction').value = transaction.id;
+                
+                // Set default return date
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('return-date').value = today;
+                
+                // Calculate fine if any
+                const dueDate = new Date(transaction.dueDate);
+                const returnDate = new Date(today);
+                let fineAmount = 0;
+                
+                if (returnDate > dueDate) {
+                    const diffTime = Math.abs(returnDate - dueDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    fineAmount = diffDays * settings.fineRate;
+                }
+                
+                document.getElementById('fine-amount').value = fineAmount.toFixed(2);
+                
+                // Show the return form
+                document.getElementById('return-form').style.display = 'block';
+                document.getElementById('issue-form').style.display = 'none';
+            }
+        }
+
+        // Admin page functionality
+        function initAdminPage() {
+            // Load current settings
+            document.getElementById('borrow-duration').value = settings.borrowDuration;
+            document.getElementById('max-books').value = settings.maxBooks;
+            document.getElementById('fine-rate').value = settings.fineRate;
+            
+            // Settings form submission
+            document.getElementById('settings-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveSettings();
+            });
+            
+            // Export data button
+            document.getElementById('export-data').addEventListener('click', function() {
+                exportData();
+            });
+            
+            // Reset data button
+            document.getElementById('reset-data').addEventListener('click', function() {
+                if (confirm('Are you sure you want to reset all data? This cannot be undone.')) {
+                    resetData();
+                }
+            });
+            
+            updateAdminInfo();
+        }
+
+        function saveSettings() {
+            settings.borrowDuration = parseInt(document.getElementById('borrow-duration').value);
+            settings.maxBooks = parseInt(document.getElementById('max-books').value);
+            settings.fineRate = parseFloat(document.getElementById('fine-rate').value);
+            
+            localStorage.setItem('library_settings', JSON.stringify(settings));
+            alert('Settings saved successfully!');
+        }
+
+        function exportData() {
+            const data = {
+                books,
+                members,
+                transactions,
+                settings,
+                exportedAt: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'library_data.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            // Update last backup time
+            document.getElementById('last-backup').textContent = new Date().toLocaleString();
+            alert('Data exported successfully!');
+        }
+
+        function resetData() {
+            books = [];
+            members = [];
+            transactions = [];
+            settings = {
+                borrowDuration: 14,
+                maxBooks: 5,
+                fineRate: 0.50
+            };
+            
+            localStorage.setItem('library_books', JSON.stringify(books));
+            localStorage.setItem('library_members', JSON.stringify(members));
+            localStorage.setItem('library_transactions', JSON.stringify(transactions));
+            localStorage.setItem('library_settings', JSON.stringify(settings));
+            
+            // Update all displays
+            renderBooksTable();
+            renderMembersTable();
+            renderTransactionsTable();
+            updateDashboard();
+            updateAdminInfo();
+            
+            alert('All data has been reset.');
+        }
+
+        function updateAdminInfo() {
+            document.getElementById('total-records').textContent = 
+                books.length + members.length + transactions.length;
+        }
+
+        // Dashboard functionality
+        function updateDashboard() {
+            // Update statistics
+            document.getElementById('total-books').textContent = books.length;
+            document.getElementById('total-members').textContent = members.length;
+            
+            const borrowedBooks = transactions.filter(t => t.status === 'borrowed').length;
+            document.getElementById('books-borrowed').textContent = borrowedBooks;
+            
+            // Calculate overdue books
+            const today = new Date();
+            const overdueBooks = transactions.filter(t => {
+                if (t.status !== 'borrowed') return false;
+                const dueDate = new Date(t.dueDate);
+                return dueDate < today;
+            }).length;
+            
+            document.getElementById('overdue-books').textContent = overdueBooks;
+            
+            // Update recent activities
+            updateRecentActivities();
+        }
+
+        function updateRecentActivities() {
+            const activitiesList = document.getElementById('recent-activities');
+            activitiesList.innerHTML = '';
+            
+            // Get recent transactions (last 5)
+            const recentTransactions = [...transactions]
+                .sort((a, b) => new Date(b.issueDate) - new Date(a.issueDate))
+                .slice(0, 5);
+            
+            recentTransactions.forEach(transaction => {
+                const book = books.find(b => b.id === transaction.bookId);
+                const member = members.find(m => m.id === transaction.memberId);
+                
+                if (book && member) {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${formatDate(transaction.issueDate)}</td>
+                        <td>${transaction.status === 'borrowed' ? 'Book issued' : 'Book returned'}</td>
+                        <td>${member.name}</td>
+                        <td>${book.title}</td>
+                    `;
+                    
+                    activitiesList.appendChild(row);
+                }
+            });
+        }
+
+        // Utility functions
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString(undefined, options);
+        }
+
+        // Make functions available globally for onclick attributes
+        window.editBook = editBook;
+        window.deleteBook = deleteBook;
+        window.editMember = editMember;
+        window.deleteMember = deleteMember;
+        window.returnTransaction = returnTransaction;
+    </script>
+</body>
+</html>
